@@ -48,9 +48,18 @@ return b}
 function affinity(c,hand,g){let score=0;for(const x of hand){if(c.id===x.id)continue;if(c.r===x.r)score+=3; if(c.s===x.s){const d=Math.abs(c.r-x.r);if(d===1)score+=2;if(d===2)score+=1}}
 if(g.melds.some(m=>kind(m.cards.concat(c))))score+=5;
 return score}
-function botTurn(g,level='keen'){const relaxed=level==='relaxed';const top=g.pile.at(-1), usedPile=!!top&&(relaxed?g.stock.length===0&&g.pile.length===1:!!best(g,[...g.bot,top],top.id));
+function botTurn(g,level='keen'){
+const relaxed=level==='relaxed', top=g.pile.at(-1);
+const openPlan=top?best(g,[...g.bot,top],top.id):null, usedPile=!!openPlan;
 const c=draw(g,usedPile?'pile':'stock');if(c)g.bot.push(c);else return {drawn:false};
-let laid=0,p;while((p=best(g,g.bot))){laid+=p.cards.length;meld(g,'Cleo',p);if(relaxed)break}
+let laid=0;
+if(relaxed){
+  // If Cleo took the visible card, the one allowed lay must actually use it.
+  const plan=openPlan||best(g,g.bot);
+  if(plan){laid=plan.cards.length;meld(g,'Cleo',plan)}
+}else{
+  let plan;while((plan=best(g,g.bot))){laid+=plan.cards.length;meld(g,'Cleo',plan)}
+}
 if(!g.bot.length)return {drawn:true,laid,win:true,usedPile};
 g.bot.sort((a,b)=>affinity(b,g.bot,g)-affinity(a,g.bot,g)||a.r-b.r);
 const discardIndex=relaxed&&g.bot.length>1&&g.rng()<.5?Math.floor(g.rng()*g.bot.length):g.bot.length-1;
