@@ -33,9 +33,9 @@ const t=g.pile.at(-1), b=$('takeBtn');b.className='card '+(t?t.s:'blank');b.inne
 $('opponentCount').textContent=g.bot.length+' '+(g.bot.length===1?'Karte':'Karten');$('opponentCards').replaceChildren(...Array.from({length:g.bot.length},()=>document.createElement('i')));
 $('handCount').textContent=g.hand.length+' '+(g.hand.length===1?'Karte':'Karten');
 $('empty').hidden=!!g.melds.length;$('melds').replaceChildren(...g.melds.map(m=>{
-const div=document.createElement('div');div.className='meld';div.setAttribute('aria-label',m.who+': '+m.cards.map(label).join(', '));
+const cards=k.meldOrder(m.cards),div=document.createElement('div');div.className='meld';div.setAttribute('aria-label',m.who+': '+cards.map(label).join(', '));
 const who=document.createElement('span');who.textContent=m.who;div.append(who);
-for(const c of [...m.cards].sort((a,b)=>a.r-b.r||k.suits.indexOf(a.s)-k.suits.indexOf(b.s))){const chip=document.createElement('span');chip.className='chip '+(['heart','diamond'].includes(c.s)?'red':'');chip.textContent=short(c);div.append(chip)}return div}));
+for(const c of cards){const chip=document.createElement('span');chip.className='chip '+(['heart','diamond'].includes(c.s)?'red':'');chip.textContent=short(c);div.append(chip)}return div}));
 const hand=$('hand'), left=hand.scrollLeft;hand.replaceChildren(...g.hand.map(c=>{
 const el=document.createElement('button');el.type='button';el.className='card '+c.s;el.innerHTML=face(c);el.setAttribute('aria-label',label(c));el.setAttribute('aria-pressed',selected.has(c.id));el.disabled=g.phase!=='play';
 el.onclick=()=>{if(g.phase!=='play')return;if(selected.has(c.id))selected.delete(c.id);else selected.add(c.id);el.setAttribute('aria-pressed',selected.has(c.id));updatePick()};return el}));
