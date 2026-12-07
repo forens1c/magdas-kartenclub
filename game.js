@@ -1,9 +1,9 @@
 (()=>{'use strict';
 
 const suits=['heart','diamond','club','spade'];
-const dealSize=13, minimumOpening=40;
+const dealSize=13, minimumOpening=30, jokerCount=3;
 const deck=()=>Array.from({length:104},(_,i)=>({id:i,s:suits[Math.floor(i/13)%4],r:i%13+1}))
-  .concat(Array.from({length:6},(_,i)=>({id:104+i,s:'joker',r:0})));
+  .concat(Array.from({length:jokerCount},(_,i)=>({id:104+i,s:'joker',r:0})));
 const isJoker=c=>c.s==='joker';
 const same=(a,b)=>a.s===b.s&&a.r===b.r;
 const rankPoints=(r,low=false)=>r===1?(low?1:11):Math.min(r,10);
@@ -228,6 +228,6 @@ function botTurn(g,level='keen'){
   const [discarded]=g.bot.splice(discardIndex,1);g.pile.push(discarded);
   return {drawn:true,laid,win:!g.bot.length,usedPile,discarded};
 }
-const api={suits,deck,deal,kind,meldOrder,describeMeld,movePlan,meld,draw,botTurn,swapJoker,handPoints};
+const api={suits,minimumOpening,deck,deal,kind,meldOrder,describeMeld,movePlan,meld,draw,botTurn,swapJoker,handPoints};
 if(typeof module!=='undefined')module.exports=api;else globalThis.Karten=api;
 })();

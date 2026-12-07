@@ -63,3 +63,25 @@
   .hand .card{width:100%;max-width:110px;justify-self:center}
 }
 @media(min-width:426px){.backs i:nth-child(n+8){display:none}}
+
+/* Phone hands: 14 cards use three rows, while values stay large. */
+@media(max-width:540px){
+  .hero{padding-block:10px 12px}
+  .hero h1{font-size:clamp(1.95rem,7.3vw,2.4rem);margin-block:5px}
+  .hero h1 br{display:none}
+  .hero h1 em{display:inline}
+  .hero h1 em::before{content:" "}
+  .art{height:74px;flex-basis:26%}
+  .hero .pre{font-size:.62rem}
+  .felt{padding-block:9px 7px}
+  .piles{margin-block:7px;gap:14px}
+  .pile .card{width:49px;height:58px}
+  .held{gap:7px}
+  .held p{font-size:.79rem;line-height:1.2}
+  .hand{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px 5px;padding:9px 1px 8px;min-height:0}
+  .hand .card{height:clamp(60px,19vw,84px);border-radius:8px}
+  .hand .face{gap:1px}
+  .hand .rank{font-size:clamp(1.8rem,8.35vw,2.2rem)}
+  .hand .symbol{font-size:clamp(1.17rem,5.1vw,1.48rem)}
+  .hand .card.joker .rank{font-size:clamp(.65rem,3vw,1.1rem)}
+}

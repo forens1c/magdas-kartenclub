@@ -37,14 +37,14 @@ function updatePick(){
   for(const el of document.querySelectorAll('.stackActions button')){
     el.disabled=!playing()||!g.opened.Du||(el.dataset.action==='swap'?(mustReuse()||a.length!==1):!a.length);
   }
-  $('openingHint').textContent=mustReuse()?'Den getauschten Joker jetzt wieder auslegen.':g.opened.Du?'Eröffnet · Du darfst anlegen.':'Erste Auslage: mindestens 40 Punkte.';
+  $('openingHint').textContent=mustReuse()?'Den getauschten Joker jetzt wieder auslegen.':g.opened.Du?'Eröffnet · Du darfst anlegen.':'Erste Auslage: '+k.minimumOpening+' Punkte.';
   $('hint').textContent=g.phase==='draw'?'Zieh zuerst eine Karte.':g.phase==='bot'?'Cleo ist am Zug.':g.phase==='over'?'Mit „Neu“ spielst du die nächste Runde.':a.length?a.length+' ausgewählt · Antippen, um abzuwählen.':'Tippe eine Karte zum Ablegen oder mehrere zum Auslegen.';
 }
 function playerMeld(target=null){
   if(!playing())return;
   const p=k.movePlan(g,selection(),'Du',target);
   if(!p){
-    message=mustReuse()?'Der getauschte Joker muss in diesem Zug in eine neue gültige Auslage.':!g.opened.Du?'Für die erste Auslage wähle vollständige Gruppen oder Reihen mit zusammen mindestens 40 Punkten.':'Die gewählten Karten passen hier nicht.';
+    message=mustReuse()?'Der getauschte Joker muss in diesem Zug in eine neue gültige Auslage.':!g.opened.Du?'Für die erste Auslage wähle gültige Gruppen oder Reihen mit zusammen mindestens '+k.minimumOpening+' Punkten.':'Die gewählten Karten passen hier nicht.';
     render();return;
   }
   k.meld(g,'Du',p);selected.clear();

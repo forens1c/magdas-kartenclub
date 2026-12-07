@@ -9,13 +9,13 @@ const keep=c(D,12);
 function seeded(seed){
   return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 }
-test('104 naturals, 6 jokers, distinct copies, 13 each and a stock of 83',()=>{
+test('104 naturals, 3 jokers, distinct copies, 13 each and a stock of 80',()=>{
  const g=k.deal(seeded(23));
  const all=[...g.hand,...g.bot,...g.pile,...g.stock];
- assert.equal(all.length,110);
- assert.equal(new Set(all.map(c=>c.id)).size,110);
- assert.equal(all.filter(c=>c.s==='joker').length,6);
- assert.equal(g.hand.length,13);assert.equal(g.bot.length,13);assert.equal(g.stock.length,83);
+ assert.equal(all.length,107);
+ assert.equal(new Set(all.map(c=>c.id)).size,107);
+ assert.equal(all.filter(c=>c.s==='joker').length,3);
+ assert.equal(g.hand.length,13);assert.equal(g.bot.length,13);assert.equal(g.stock.length,80);
  assert.equal(new Set(all.map(c=>c.s+' '+c.r)).size,53);
 });
 test('aces are low or high, never wrap, and repeated suits are invalid in groups',()=>{
@@ -26,12 +26,12 @@ test('aces are low or high, never wrap, and repeated suits are invalid in groups
  assert.equal(k.kind([c(H,9),c(H,9,1),c(C,9)]),null);
  assert.equal(k.kind([c(H,9),c(C,9),c(D,9)]),'Gruppe');
 });
-test('opening combines disjoint melds, rejects 39 points, permits exact 40',()=>{
- const below=[c(H,6),c(D,6),c(C,6),c(H,7),c(D,7),c(C,7)];
- const enough=[c(H,2),c(H,3),c(H,4),c(D,12),c(D,13),c(D,1)];
+test('opening combines disjoint melds, rejects 29 points, permits exact 30',()=>{
+ const below=[c(H,9),c(H,10),c(H,11)];
+ const enough=[c(H,2),c(H,3),c(H,4),c(D,6),c(D,7),c(D,8)];
  const g=handState([...below,...enough,keep].filter((c,i,a)=>a.findIndex(x=>x.id===c.id)===i));
  assert.equal(k.movePlan(g,below),null);
- const plan=k.movePlan(g,enough);assert.equal(plan.points,40);assert.equal(plan.melds.length,2);
+ const plan=k.movePlan(g,enough);assert.equal(plan.points,30);assert.equal(plan.melds.length,2);
  assert.equal(k.meld(g,'Du',plan),true);assert.equal(g.opened.Du,true);
  assert.equal(g.melds.length,2);
 });
@@ -76,7 +76,7 @@ test('simulated Cleo games preserve every unique card; no phantom draws',()=>{
   const g=k.deal(seeded(i)), ids=()=>[...g.hand,...g.bot,...g.pile,...g.stock,...g.melds.flatMap(m=>m.cards)].map(c=>c.id);
   for(let turn=0;turn<40;turn++){
    const move=k.botTurn(g,i%2?'relaxed':'keen');
-   assert.equal(ids().length,110);assert.equal(new Set(ids()).size,110);
+   assert.equal(ids().length,107);assert.equal(new Set(ids()).size,107);
    if(!move.drawn||move.win)break;
    const playerDraw=k.draw(g,'stock');
    if(playerDraw)g.pile.push(playerDraw);
