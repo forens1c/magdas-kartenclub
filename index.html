@@ -1,29 +1,37 @@
 <!doctype html>
 <html lang="de">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Kurze Rommé-Partien am bunten Kartentisch."><meta name="theme-color" content="#14183d">
-<title>Magdas Kartenclub · Rommé</title><link rel="stylesheet" href="style.css?v=4"></head>
+<meta name="description" content="Klassisches Rommé am bunten Kartentisch."><meta name="theme-color" content="#14183d">
+<title>Magdas Kartenclub · Rommé</title><link rel="stylesheet" href="style.css?v=6"></head>
 <body><main class="shell">
 <header class="bar"><a href="./" class="brand"><span class="logo" aria-hidden="true">♣</span> KARTENCLUB</a><div class="topActions"><button type="button" class="quiet" id="soundBtn" aria-pressed="false">Ton an</button><button type="button" class="quiet" id="rulesBtn">Spielregeln</button></div></header>
 <section class="hero"><div>
 <p class="pre"><span></span> DEIN KLEINER KARTENTISCH</p>
 <h1>Magdas<br><em>Kartenclub</em></h1>
-<p class="intro">Eine kurze Runde Rommé gegen Cleo.</p></div>
+<p class="intro">Klassisches Rommé gegen Cleo.</p></div>
 <div class="art" aria-hidden="true"><i class="spark s1">✦</i><i class="spark s2">✧</i><i class="spark s3">✧</i><span class="poster p1">♠</span><span class="poster p2">♥</span><span class="poster p3">♣</span></div></section>
 <section class="board" aria-label="Rommé-Spieltisch">
 <div class="other"><div class="avatar" aria-hidden="true">✦</div><div><strong>Cleo</strong><small id="opponentCount"></small></div><div class="backs" id="opponentCards" aria-hidden="true"></div><label class="sr-only" for="cleoLevel">Cleos Spielstärke</label><select id="cleoLevel" class="level" aria-describedby="cleoLevelHelp"><option value="relaxed">Entspannt</option><option value="keen">Ehrgeizig</option></select><button class="quiet restart" type="button" id="newBtn">Neu</button></div>
-<span id="cleoLevelHelp" class="sr-only">In der entspannten Stufe legt Cleo pro Zug höchstens einmal aus oder an. Die offene Karte nimmt sie, wenn sie sie direkt verwenden kann. Ausgeglichenes Austeilen gilt ab der nächsten Runde.</span><div class="felt">
+<span id="cleoLevelHelp" class="sr-only">Cleo spielt in Entspannt weniger aggressiv. Für beide gelten dieselben Regeln und dieselbe zufällige Kartenverteilung.</span><div class="felt">
+<div id="score" class="score" aria-label="Minuspunkte"></div>
 <div class="status" id="status" aria-live="polite"></div><div class="piles">
 <div class="pile"><button type="button" class="card back" id="drawBtn" aria-label="Vom Nachziehstapel ziehen"><b>✦</b></button><span>Nachziehen</span></div>
 <div class="pile"><button type="button" class="card" id="takeBtn" aria-label="Vom Ablagestapel ziehen"></button><span>Ablage</span></div>
 </div>
-<div class="table"><h2>Auf dem Tisch</h2><p id="empty">Hier erscheinen eure ausgelegten Gruppen.</p><div id="melds"></div></div>
+<div class="table"><h2>Auf dem Tisch</h2><p id="empty">Hier erscheinen eure ausgelegten Gruppen als Stapel.</p><div id="melds"></div></div>
 </div>
-<div class="handArea"><div class="held"><div><h2>Deine Hand <span id="handCount"></span></h2><p id="hint"></p></div><button class="quiet" type="button" id="sortBtn">Sortieren</button></div>
+<div class="handArea"><div class="held"><div><h2>Deine Hand <span id="handCount"></span></h2><p id="openingHint"></p><p id="hint"></p></div><button class="quiet" type="button" id="sortBtn">Sortieren</button></div>
 <div id="hand" class="hand" aria-label="Deine Karten"></div>
-<div class="cheatbar"><button type="button" class="quiet" id="cheatBtn" aria-pressed="false">✦ Schummeln: aus</button><button type="button" class="quiet wish" id="wishBtn" hidden disabled>Wunschkarte tauschen</button><p id="cheatHint" hidden></p></div><div class="controls"><button type="button" id="meldBtn" disabled>Auslegen / Anlegen</button><button type="button" id="discardBtn" disabled>Ablegen</button></div>
+<div class="controls"><button type="button" id="meldBtn" disabled>Auslegen / Anlegen</button><button type="button" id="discardBtn" disabled>Ablegen</button></div>
 </div></section>
 <footer>♥ &nbsp; Für Magda</footer>
 </main>
-<dialog id="rules"><button type="button" class="quiet close" id="closeBtn" aria-label="Spielregeln schließen">✕</button><p class="pre">SO GEHT’S</p><h2>Kurzrommé</h2><p>Du und Cleo starten mit je sieben Karten. Zieh pro Zug eine Karte vom verdeckten Stapel oder nimm die oberste Ablagekarte.</p><ul><li><b>Gruppe:</b> mindestens drei gleiche Werte, z. B. drei Damen.</li><li><b>Reihe:</b> mindestens drei aufeinanderfolgende Werte derselben Farbe, z. B. Herz 5–6–7. Das Ass darf vor der 2 stehen (Ass–2–3) oder nach dem König (Dame–König–Ass). König–Ass–2 ist keine Reihe.</li><li>Tippe Karten an und wähle <b>Auslegen / Anlegen</b>. Du darfst auch passende Karten an eine vorhandene Gruppe oder Reihe anlegen.</li><li>Beende deinen Zug mit einer Karte auf der Ablage. Wer zuerst keine Karten mehr hat, gewinnt.</li></ul><p>Hausregeln: keine Joker, keine Mindestpunktzahl beim Auslegen.</p><p>Cleo spielt standardmäßig <b>Entspannt</b>: Sie zieht normalerweise vom verdeckten Stapel und legt oder ergänzt höchstens einmal pro Zug. <b>Ehrgeizig</b> ist ihre bisherige Spielweise.</p><p><b>Ausgeglichener Start:</b> In „Entspannt“ werden beim Austeilen starke Unterschiede zwischen den Starthänden vermieden. Der Nachziehstapel bleibt danach zufällig gemischt. Eine Änderung der Stufe gilt fürs Austeilen ab der nächsten Runde.</p><p>Optional: Beim Schummeln kannst du nach dem Ziehen einmal pro Runde eine Handkarte gegen eine Wunschkarte aus dem Nachziehstapel tauschen.</p></dialog>
-<dialog id="wishDialog" aria-labelledby="wishTitle"><button type="button" class="quiet close" id="cancelWish" aria-label="Wunschkarte schließen">✕</button><p class="pre">EINMAL PRO RUNDE</p><h2 id="wishTitle">Eine Karte auf Wunsch</h2><p id="wishOld"></p><form id="wishForm"><label for="wishChoice">Karte aus dem Stapel</label><select id="wishChoice" required></select><button type="submit" class="quiet wish">Tauschen</button></form></dialog><script src="game.js?v=7"></script><script src="sound.js"></script><script src="ui.js?v=7"></script></body></html>
+<dialog id="rules"><button type="button" class="quiet close" id="closeBtn" aria-label="Spielregeln schließen">✕</button><p class="pre">SO GEHT’S</p><h2>Klassisches Rommé</h2><p>Ihr startet mit je 13 Karten. Gespielt wird mit zwei französischen Blättern und insgesamt sechs Jokern. Zieh pro Zug eine Karte vom Nachziehstapel oder nimm die oberste Ablagekarte.</p><ul>
+<li><b>Gruppe:</b> drei oder vier gleiche Werte mit verschiedenen Farben.</li>
+<li><b>Reihe:</b> mindestens drei aufeinanderfolgende Karten derselben Farbe. Ass–2–3 und Dame–König–Ass zählen, König–Ass–2 nicht.</li>
+<li><b>Erste Auslage:</b> Wähle eine oder mehrere gültige Gruppen und Reihen aus deiner Hand mit zusammen mindestens 40 Punkten. Zahlen zählen wie aufgedruckt, Bube bis König je 10, Ass am Anfang einer Reihe 1, sonst 11. Ein Joker zählt dabei wie die Karte, die er ersetzt. Hand-Rommé: Wer alle Handkarten auf einmal auslegt, braucht keine 40 Punkte.</li>
+<li><b>Anlegen:</b> Nach der Eröffnung darfst du bei dir und Cleo passende Karten ergänzen. Tippe auf einen Stapel, um seine Karten und Aktionen zu sehen.</li>
+<li><b>Joker:</b> Er ersetzt eine fehlende Karte; welche, steht im Stapel. Nach deiner Eröffnung kannst du die passende Karte gegen den Joker tauschen, wenn du ihn im selben Zug in einer neuen Auslage wieder einsetzen kannst. Jede Gruppe oder Reihe braucht mindestens zwei Karten, die keine Joker sind.</li>
+<li><b>Zug beenden:</b> Lege eine Karte auf den Ablagestapel. Wer zuerst keine Karten mehr hat, gewinnt. Übrige Handkarten zählen als Minuspunkte (Ass 11, Joker 20).</li>
+</ul><p>Alle Karten werden zufällig verteilt. Die Wahl der Spielstärke ändert nur, wie Cleo spielt.</p></dialog>
+<script src="game.js?v=8"></script><script src="sound.js"></script><script src="ui.js?v=9"></script></body></html>

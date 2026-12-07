@@ -1,74 +1,124 @@
-(()=>{'use strict';
-const k=globalThis.Karten, audio=globalThis.KartenTon, $=id=>document.getElementById(id);
-const levelSelect=$('cleoLevel');
-try{if(localStorage.getItem('kartenclub-cleo-level')==='keen')levelSelect.value='keen'}catch{}
-levelSelect.onchange=()=>{try{localStorage.setItem('kartenclub-cleo-level',levelSelect.value)}catch{}};
-const suits={heart:['♥','Herz'],diamond:['♦','Karo'],club:['♣','Kreuz'],spade:['♠','Pik']};
-const ranks=['','A','2','3','4','5','6','7','8','9','10','B','D','K'];
-let g,selected=new Set(),timer=0,sortBy=0,message='',cheat=false;
-const label=c=>suits[c.s][1]+' '+({1:'Ass',11:'Bube',12:'Dame',13:'König'}[c.r]||c.r);
-const short=c=>suits[c.s][0]+ranks[c.r];
-function face(c){return '<span class="face" aria-hidden="true"><span class="rank">'+ranks[c.r]+'</span><span class="symbol">'+suits[c.s][0]+'</span></span>'}
-function finish(w){audio.play(w==='Du'?'win':'end');g.phase='over';g.winner=w;message=w==='Du'?'Du hast gewonnen, Magda! ✨':w==='Cleo'?'Cleo gewinnt diese Runde. Noch eine?':'Unentschieden. Keine Karte mehr zum Nachziehen.';render()}
-function drawFrom(src){
-if(g.phase!=='draw')return;
-const c=k.draw(g,src);if(!c){if(g.pile.length){message='Der Stapel ist leer. Nimm die Ablagekarte.';render()}else finish('Remis');return}
-audio.play('draw');g.hand.push(c);g.phase='play';message='Gezogen: '+label(c)+'.';render();
-
+(()=>{
+'use strict';
+const k=globalThis.Karten,audio=globalThis.KartenTon,$=id=>document.getElementById(id);
+const level=$('cleoLevel');
+try{if(localStorage.getItem('kartenclub-cleo-level')==='keen')level.value='keen'}catch{}
+level.onchange=()=>{try{localStorage.setItem('kartenclub-cleo-level',level.value)}catch{}};
+const suits={heart:['♥','Herz'],diamond:['♦','Karo'],club:['♣','Kreuz'],spade:['♠','Pik'],joker:['✦','Joker']};
+const ranks=['Joker','A','2','3','4','5','6','7','8','9','10','B','D','K'];
+const label=c=>c.s==='joker'?'Joker':suits[c.s][1]+' '+({1:'Ass',11:'Bube',12:'Dame',13:'König'}[c.r]||c.r);
+const short=c=>c.s==='joker'?'✦':suits[c.s][0]+ranks[c.r];
+const face=c=>'<span class="face" aria-hidden="true"><span class="rank">'+ranks[c.r]+'</span><span class="symbol">'+suits[c.s][0]+'</span></span>';
+let g,selected=new Set(),expanded=new Set(),timer=0,sortBy=0,message='';
+const total={Du:0,Cleo:0};
+const playing=()=>g.phase==='play';
+const selection=()=>g.hand.filter(c=>selected.has(c.id));
+const mustReuse=()=>g.pendingJoker!=null;
+function finish(w){
+  audio.play(w==='Du'?'win':'end');
+  g.phase='over';g.winner=w;
+  if(w==='Du'||w==='Cleo'){
+    const loser=w==='Du'?'Cleo':'Du', points=k.handPoints(w==='Du'?g.bot:g.hand);
+    total[loser]+=points;
+    message=(w==='Du'?'Du hast gewonnen, Magda! ✨ ':'Cleo gewinnt diese Runde. ')+(loser==='Du'?'Du bekommst ': 'Cleo bekommt ')+points+' Minuspunkte.';
+  }else message='Unentschieden. Keine Karte mehr zum Nachziehen.';
+  render();
 }
-function selection(){return g.hand.filter(c=>selected.has(c.id))}
+function drawFrom(src){
+  if(g.phase!=='draw')return;
+  const c=k.draw(g,src);
+  if(!c){if(g.pile.length){message='Der Stapel ist leer. Nimm die Ablagekarte.';render()}else finish('Remis');return}
+  audio.play('draw');g.hand.push(c);g.phase='play';message='Gezogen: '+label(c)+'.';render();
+}
 function updatePick(){
-const a=selection();$('meldBtn').disabled=g.phase!=='play'||!a.length;$('discardBtn').disabled=g.phase!=='play'||a.length!==1;
-$('cheatBtn').textContent='✦ Schummeln: '+(cheat?'an':'aus');
-$('cheatBtn').setAttribute('aria-pressed',String(cheat));
-$('wishBtn').hidden=!cheat;$('cheatHint').hidden=!cheat;
-$('wishBtn').disabled=!cheat||g.phase!=='play'||a.length!==1||g.wishUsed||!g.stock.length;
-$('cheatHint').textContent=g.wishUsed?'Wunschkarte für diese Runde schon genutzt.':!g.stock.length?'Keine Wunschkarte mehr im Nachziehstapel.':g.phase!=='play'?'Erst ziehen, dann eine Handkarte auswählen.':a.length!==1?'Wähle genau eine Handkarte zum Tauschen.':'Tausche sie gegen eine Karte aus dem Stapel.';
-$('hint').textContent=g.phase==='draw'?'Zieh zuerst eine Karte.':g.phase==='bot'?'Cleo ist am Zug.':g.phase==='over'?'Mit „Neu“ spielst du die nächste Runde.':a.length?a.length+' ausgewählt · Antippen, um abzuwählen.':'Tippe eine Karte zum Ablegen oder mehrere zum Auslegen.';
+  const a=selection();
+  $('meldBtn').disabled=!playing()||!a.length;
+  $('discardBtn').disabled=!playing()||a.length!==1||mustReuse();
+  for(const el of document.querySelectorAll('.stackActions button')){
+    el.disabled=!playing()||!g.opened.Du||(el.dataset.action==='swap'?(mustReuse()||a.length!==1):!a.length);
+  }
+  $('openingHint').textContent=mustReuse()?'Den getauschten Joker jetzt wieder auslegen.':g.opened.Du?'Eröffnet · Du darfst anlegen.':'Erste Auslage: mindestens 40 Punkte.';
+  $('hint').textContent=g.phase==='draw'?'Zieh zuerst eine Karte.':g.phase==='bot'?'Cleo ist am Zug.':g.phase==='over'?'Mit „Neu“ spielst du die nächste Runde.':a.length?a.length+' ausgewählt · Antippen, um abzuwählen.':'Tippe eine Karte zum Ablegen oder mehrere zum Auslegen.';
+}
+function playerMeld(target=null){
+  if(!playing())return;
+  const p=k.movePlan(g,selection(),'Du',target);
+  if(!p){
+    message=mustReuse()?'Der getauschte Joker muss in diesem Zug in eine neue gültige Auslage.':!g.opened.Du?'Für die erste Auslage wähle vollständige Gruppen oder Reihen mit zusammen mindestens 40 Punkten.':'Die gewählten Karten passen hier nicht.';
+    render();return;
+  }
+  k.meld(g,'Du',p);selected.clear();
+  if(!g.hand.length){finish('Du');return}
+  audio.play('meld');message=p.slot<0?'Karten ausgelegt.':'Passende Karten angelegt.';render();
+}
+function playerSwap(target){
+  if(!playing()||!g.opened.Du||mustReuse()||selection().length!==1)return;
+  const card=k.swapJoker(g,'Du',target,selection()[0].id);
+  if(!card){message='Joker-Tausch nicht möglich. Die Karte muss passen und der Joker muss sofort wieder spielbar sein.';render();return}
+  selected.clear();selected.add(card.id);audio.play('meld');
+  message='Joker getauscht. Spiel ihn in diesem Zug in einer neuen Auslage wieder aus.';render();
 }
 function render(){
-$('status').textContent=message;
-$('drawBtn').disabled=g.phase!=='draw'||(!g.stock.length&&g.pile.length<=1);
-const t=g.pile.at(-1), b=$('takeBtn');b.className='card '+(t?t.s:'blank');b.innerHTML=t?face(t):'–';b.disabled=!t||g.phase!=='draw';b.setAttribute('aria-label',t?'Ablagekarte nehmen: '+label(t):'Ablage leer');
-$('opponentCount').textContent=g.bot.length+' '+(g.bot.length===1?'Karte':'Karten');$('opponentCards').replaceChildren(...Array.from({length:g.bot.length},()=>document.createElement('i')));
-$('handCount').textContent=g.hand.length+' '+(g.hand.length===1?'Karte':'Karten');
-$('empty').hidden=!!g.melds.length;$('melds').replaceChildren(...g.melds.map(m=>{
-const cards=k.meldOrder(m.cards),div=document.createElement('div');div.className='meld';div.setAttribute('aria-label',m.who+': '+cards.map(label).join(', '));
-const who=document.createElement('span');who.textContent=m.who;div.append(who);
-for(const c of cards){const chip=document.createElement('span');chip.className='chip '+(['heart','diamond'].includes(c.s)?'red':'');chip.textContent=short(c);div.append(chip)}return div}));
-const hand=$('hand'), left=hand.scrollLeft;hand.replaceChildren(...g.hand.map(c=>{
-const el=document.createElement('button');el.type='button';el.className='card '+c.s;el.innerHTML=face(c);el.setAttribute('aria-label',label(c));el.setAttribute('aria-pressed',selected.has(c.id));el.disabled=g.phase!=='play';
-el.onclick=()=>{if(g.phase!=='play')return;if(selected.has(c.id))selected.delete(c.id);else selected.add(c.id);el.setAttribute('aria-pressed',selected.has(c.id));updatePick()};return el}));
-hand.scrollLeft=left; $('sortBtn').disabled=g.phase==='bot';levelSelect.disabled=g.phase==='bot';updatePick();
+  $('status').textContent=message;
+  $('score').textContent='Minuspunkte · Du '+total.Du+' · Cleo '+total.Cleo;
+  $('drawBtn').disabled=g.phase!=='draw'||(!g.stock.length&&g.pile.length<=1);
+  const t=g.pile.at(-1),b=$('takeBtn');
+  b.className='card '+(t?t.s:'blank');b.innerHTML=t?face(t):'–';b.disabled=!t||g.phase!=='draw';b.setAttribute('aria-label',t?'Ablagekarte nehmen: '+label(t):'Ablage leer');
+  $('opponentCount').textContent=g.bot.length+' '+(g.bot.length===1?'Karte':'Karten');
+  $('opponentCards').replaceChildren(...Array.from({length:Math.min(g.bot.length,7)},()=>document.createElement('i')));
+  $('handCount').textContent=g.hand.length+' '+(g.hand.length===1?'Karte':'Karten');
+  $('empty').hidden=!!g.melds.length;
+  $('melds').replaceChildren(...g.melds.map((m,i)=>{
+    const info=k.describeMeld(m.cards,m.bindings),cards=info?.cards||k.meldOrder(m.cards,m.bindings);
+    const stack=document.createElement('details');stack.className='meld';stack.open=expanded.has(i);
+    stack.ontoggle=()=>{if(stack.isConnected)stack.open?expanded.add(i):expanded.delete(i)};
+    const summary=document.createElement('summary');summary.setAttribute('aria-label',m.who+': '+cards.map(label).join(', ')+'. Stapel anzeigen');
+    const top=document.createElement('span');top.className='meldTop '+color(cards[0]);top.textContent=short(cards[0]);top.setAttribute('aria-hidden','true');
+    const count=document.createElement('span');count.className='meldCount';count.textContent=m.who+' · '+cards.length;
+    summary.append(top,count);stack.append(summary);
+    const list=document.createElement('ul');list.className='meldList';list.setAttribute('aria-label','Karten in diesem Stapel');
+    cards.forEach((c,j)=>{
+      const chip=document.createElement('li');chip.className='chip '+color(c);
+      if(c.s==='joker'&&info?.values[j]){
+        const v=info.values[j];chip.textContent='✦ '+short(v);
+        chip.setAttribute('aria-label','Joker für '+label(v));
+      }else{chip.textContent=short(c);chip.setAttribute('aria-label',label(c))}
+      list.append(chip);
+    });
+    stack.append(list);
+    const actions=document.createElement('div');actions.className='stackActions';
+    const action=(key,name,fn)=>{
+      const el=document.createElement('button');el.className='quiet';el.type='button';el.dataset.action=key;el.textContent=name;el.onclick=()=>fn(i);actions.append(el);
+    };
+    action('add','Hier anlegen',playerMeld);
+    if(cards.some(c=>c.s==='joker'))action('swap','Joker tauschen',playerSwap);
+    stack.append(actions);return stack;
+  }));
+  function color(c){return c.s==='joker'?'joker':['heart','diamond'].includes(c.s)?'red':''}
+  const hand=$('hand');hand.replaceChildren(...g.hand.map(c=>{
+    const el=document.createElement('button');el.type='button';el.className='card '+c.s;el.innerHTML=face(c);el.setAttribute('aria-label',label(c));el.setAttribute('aria-pressed',selected.has(c.id));el.disabled=!playing();
+    el.onclick=()=>{if(!playing())return;if(selected.has(c.id))selected.delete(c.id);else selected.add(c.id);el.setAttribute('aria-pressed',selected.has(c.id));updatePick()};return el;
+  }));
+  $('sortBtn').disabled=g.phase==='bot';level.disabled=g.phase==='bot';updatePick();
 }
-function reset(){clearTimeout(timer);selected.clear();g=k.deal(Math.random,levelSelect.value);sortBy=0;message=g.balancedOpening?'Ausgeglichen ausgeteilt. Zieh eine Karte.':'Du bist dran. Zieh eine Karte.';render();$('hand').scrollLeft=0;}
+function reset(){
+  clearTimeout(timer);selected.clear();expanded.clear();sortBy=0;
+  g=k.deal(Math.random,level.value);message='Du bist dran. Zieh eine Karte.';render();
+}
 $('drawBtn').onclick=()=>drawFrom('stock');$('takeBtn').onclick=()=>drawFrom('pile');
 $('newBtn').onclick=()=>{if(g.phase==='over'||window.confirm('Diese Runde beenden und neu austeilen?'))reset()};
-$('sortBtn').onclick=()=>{g.hand.sort(sortBy++%2===0?(a,b)=>k.suits.indexOf(a.s)-k.suits.indexOf(b.s)||a.r-b.r:(a,b)=>a.r-b.r||k.suits.indexOf(a.s)-k.suits.indexOf(b.s));render();$('hand').scrollLeft=0};
-$('meldBtn').onclick=()=>{if(g.phase!=='play')return;const p=k.movePlan(g,selection());if(!p){message='Das passt noch nicht zu einer Gruppe oder Reihe.';render();return}
-k.meld(g,'Du',p);selected.clear();if(!g.hand.length){finish('Du');return} audio.play('meld'); message=p.slot<0?'Gruppe oder Reihe ausgelegt.':'Passende Karten angelegt.';render()};
-$('discardBtn').onclick=()=>{if(g.phase!=='play'||selected.size!==1)return;const [c]=selection();if(!c)return;
-g.hand=g.hand.filter(x=>x.id!==c.id);g.pile.push(c);selected.clear();if(!g.hand.length){finish('Du');return}
-audio.play('discard');g.phase='bot';message='Cleo spielt …';render();timer=setTimeout(()=>{
-const move=k.botTurn(g,levelSelect.value);if(!move.drawn){finish('Remis');return}
-if(move.win){finish('Cleo');return}
-audio.play(move.laid?'meld':'discard');g.phase='draw';message=(move.laid?'Cleo hat '+move.laid+' Karten ausgelegt oder angelegt. ':'Cleo legt '+label(move.discarded)+' ab. ')+'Du bist dran.';render()
-},550)};
-const wishDialog=$('wishDialog'), wishChoice=$('wishChoice');
-$('cheatBtn').onclick=()=>{cheat=!cheat;updatePick()};
-$('wishBtn').onclick=()=>{
- if(!cheat||g.wishUsed||g.phase!=='play'||selection().length!==1||!g.stock.length)return;
- $('wishOld').textContent='Du gibst ab: '+label(selection()[0])+'.';
- const hint=new Option('Wunschkarte wählen','',true,true);hint.disabled=true;
- wishChoice.replaceChildren(hint,...[...g.stock].sort((a,b)=>k.suits.indexOf(a.s)-k.suits.indexOf(b.s)||a.r-b.r).map(c=>new Option(label(c),String(c.id))));
- wishDialog.showModal();
-};
-$('cancelWish').onclick=()=>wishDialog.close();
-$('wishForm').onsubmit=e=>{
- e.preventDefault();const choice=wishChoice.value,[given]=selection();
- if(!cheat||!given||!choice)return;
- const got=k.wishTrade(g,given.id,Number(choice));if(!got)return;
- wishDialog.close();selected.clear();audio.play('meld');message='Wunschkarte getauscht: '+label(got)+'. Du bleibst am Zug.';render();
+const suitIndex=c=>c.s==='joker'?4:k.suits.indexOf(c.s);
+const cardRank=c=>c.s==='joker'?15:c.r;
+$('sortBtn').onclick=()=>{g.hand.sort(sortBy++%2===0?(a,b)=>suitIndex(a)-suitIndex(b)||cardRank(a)-cardRank(b):(a,b)=>cardRank(a)-cardRank(b)||suitIndex(a)-suitIndex(b));render()};
+$('meldBtn').onclick=()=>playerMeld();
+$('discardBtn').onclick=()=>{
+  if(!playing()||selected.size!==1||mustReuse())return;const [c]=selection();if(!c)return;
+  g.hand=g.hand.filter(x=>x.id!==c.id);g.pile.push(c);selected.clear();if(!g.hand.length){finish('Du');return}
+  audio.play('discard');g.phase='bot';message='Cleo spielt …';render();timer=setTimeout(()=>{
+    const move=k.botTurn(g,level.value);if(!move.drawn){finish('Remis');return}
+    if(move.win){finish('Cleo');return}
+    audio.play(move.laid?'meld':'discard');g.phase='draw';message=(move.laid?'Cleo hat '+move.laid+' Karten ausgelegt oder angelegt. ':'Cleo legt '+label(move.discarded)+' ab. ')+'Du bist dran.';render();
+  },550);
 };
 const soundBtn=$('soundBtn');
 function soundState(){soundBtn.textContent=audio.isOn()?'Ton aus':'Ton an';soundBtn.setAttribute('aria-pressed',String(audio.isOn()))}
