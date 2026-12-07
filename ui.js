@@ -8,7 +8,7 @@ const suits={heart:['♥','Herz'],diamond:['♦','Karo'],club:['♣','Kreuz'],sp
 const ranks=['Joker','A','2','3','4','5','6','7','8','9','10','B','D','K'];
 const label=c=>c.s==='joker'?'Joker':suits[c.s][1]+' '+({1:'Ass',11:'Bube',12:'Dame',13:'König'}[c.r]||c.r);
 const short=c=>c.s==='joker'?'✦':suits[c.s][0]+ranks[c.r];
-const face=c=>'<span class="face" aria-hidden="true"><span class="rank">'+ranks[c.r]+'</span><span class="symbol">'+suits[c.s][0]+'</span></span>';
+const face=(c,rep=null)=>'<span class="face classicFace" aria-hidden="true"><span class="cardIndex"><span class="rank">'+ranks[c.r]+'</span><span class="indexSuit">'+suits[c.s][0]+'</span></span><span class="symbol">'+suits[c.s][0]+'</span>'+(rep?'<span class="jokerFor">'+short(rep)+'</span>':'')+'</span>';
 let g,selected=new Set(),expanded=new Set(),lastMeldCount=0,timer=0,sortBy=0,message='';
 const total={Du:0,Cleo:0}, wins={Du:0,Cleo:0};
 let completedRounds=0;
@@ -92,17 +92,19 @@ function render(){
     const stack=document.createElement('details');stack.className='meld';stack.open=expanded.has(i);
     stack.ontoggle=()=>{if(stack.isConnected)stack.open?expanded.add(i):expanded.delete(i)};
     const summary=document.createElement('summary');summary.setAttribute('aria-label',m.who+': '+cards.map(label).join(', ')+'. Stapel anzeigen');
-    const top=document.createElement('span');top.className='meldTop '+color(cards[0]);top.textContent=short(cards[0]);top.setAttribute('aria-hidden','true');
+    const top=document.createElement('span');top.className='meldTop '+color(cards[0]);top.innerHTML=face(cards[0]);top.setAttribute('aria-hidden','true');
     const count=document.createElement('span');count.className='meldCount';count.textContent=m.who+' · '+cards.length;
     summary.append(top,count);stack.append(summary);
     const list=document.createElement('ul');list.className='meldList';list.setAttribute('aria-label','Karten in diesem Stapel');
     cards.forEach((c,j)=>{
-      const chip=document.createElement('li');chip.className='chip '+color(c);
-      if(c.s==='joker'&&info?.values[j]){
-        const v=info.values[j];chip.textContent='✦ '+short(v);
-        chip.setAttribute('aria-label','Joker für '+label(v));
-      }else{chip.textContent=short(c);chip.setAttribute('aria-label',label(c))}
-      list.append(chip);
+      const chip=document.createElement('li');
+      const value=c.s==='joker'&&info?.values[j]?info.values[j]:null;
+      const name=value?'Joker für '+label(value):label(c);
+      chip.className='fanSlot';
+      const card=document.createElement('span');card.className='fanCard '+color(c);
+      card.innerHTML=face(c,value);
+      chip.setAttribute('aria-label',name);chip.title=name;
+      chip.append(card);list.append(chip);
     });
     stack.append(list);
     const actions=document.createElement('div');actions.className='stackActions';

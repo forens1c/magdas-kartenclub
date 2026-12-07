@@ -110,3 +110,48 @@
 .resultActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
 .resultActions button{flex:1 1 124px;min-height:44px}
 #nextRound{background:#7deec9;color:#123748;border:0;border-radius:12px;padding:7px 10px;font-weight:850}
+
+/* White French-suited cards with large, readable corner indices. */
+.card:is(.heart,.diamond,.club,.spade),.meldTop,.fanCard{
+  background:linear-gradient(145deg,#fff 40%,#f0eef5);
+  color:#232238;
+}
+.card:is(.heart,.diamond),.meld .red{color:#a51639}
+.card.joker,.meld .joker{background:linear-gradient(145deg,#fffdf0,#ffefb0);color:#774700}
+.card .classicFace,.classicFace{position:absolute;inset:0;display:block;line-height:1;font-variant-numeric:tabular-nums}
+.classicFace .cardIndex{position:absolute;z-index:1;top:7px;left:7px;display:grid;justify-items:start;gap:2px}
+.classicFace .indexSuit{font:800 .91rem/1 Georgia,serif}
+.card .classicFace .symbol,.classicFace .symbol{
+  position:absolute;right:5px;bottom:5px;padding:0;
+  font:700 clamp(1.65rem,6.6vw,2.4rem)/1 Georgia,serif;opacity:.81
+}
+.card.joker .classicFace .symbol,.meld .joker .symbol{font-family:inherit}
+.hand .card[aria-pressed=true]{background:#e8fff6}
+.hand .card.joker[aria-pressed=true]{background:#fff1b7}
+.meldTop{display:block;position:relative;width:35px;height:40px;padding:0}
+.meldTop .cardIndex{left:4px;top:4px;gap:1px}
+.meldTop .rank{font-size:.92rem;font-weight:900;letter-spacing:-.04em}
+.meldTop .indexSuit{font-size:.62rem}
+.meldTop .symbol{font-size:1.04rem;bottom:3px;right:3px}
+.meldTop.joker .rank{font-size:.52rem;letter-spacing:-.03em}
+.meld[open]{width:min(100%,410px)}
+.meldList{
+  --fan-card:47px;--fan-step:29px;
+  padding:4px calc(var(--fan-card) - var(--fan-step)) 9px 3px;
+  display:flex;flex-wrap:wrap;row-gap:7px;column-gap:0
+}
+.fanSlot{position:relative;flex:0 0 var(--fan-step);height:57px;list-style:none}
+.fanCard{display:block;position:absolute;inset:0 auto 0 0;width:var(--fan-card);border:1px solid #ddd7eb;border-radius:6px;box-shadow:-1px 2px 3px #11163288}
+.fanCard .cardIndex{left:5px;top:5px;gap:1px}
+.fanCard .rank{font-size:1rem;font-weight:900;letter-spacing:-.04em}
+.fanCard .indexSuit{font-size:.72rem}
+.fanCard .symbol{font-size:1.54rem;right:4px;bottom:5px}
+.fanCard.joker .rank{font-size:.57rem;letter-spacing:-.02em}
+.fanCard.joker .symbol{opacity:.3}
+.fanCard .jokerFor{font-size:.7rem;font-weight:850;position:absolute;left:4px;bottom:6px}
+@media(max-width:540px){
+  .card .classicFace .cardIndex{top:5px;left:5px}
+  .card .classicFace .symbol{font-size:clamp(1.45rem,6.7vw,2rem);right:4px;bottom:4px}
+  .card .classicFace .indexSuit{font-size:.8rem}
+  .meld[open]{width:100%}
+}
