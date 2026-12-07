@@ -9,7 +9,7 @@ const ranks=['Joker','A','2','3','4','5','6','7','8','9','10','B','D','K'];
 const label=c=>c.s==='joker'?'Joker':suits[c.s][1]+' '+({1:'Ass',11:'Bube',12:'Dame',13:'König'}[c.r]||c.r);
 const short=c=>c.s==='joker'?'✦':suits[c.s][0]+ranks[c.r];
 const face=c=>'<span class="face" aria-hidden="true"><span class="rank">'+ranks[c.r]+'</span><span class="symbol">'+suits[c.s][0]+'</span></span>';
-let g,selected=new Set(),expanded=new Set(),timer=0,sortBy=0,message='';
+let g,selected=new Set(),expanded=new Set(),lastMeldCount=0,timer=0,sortBy=0,message='';
 const total={Du:0,Cleo:0};
 const playing=()=>g.phase==='play';
 const selection=()=>g.hand.filter(c=>selected.has(c.id));
@@ -68,6 +68,8 @@ function render(){
   $('opponentCards').replaceChildren(...Array.from({length:Math.min(g.bot.length,7)},()=>document.createElement('i')));
   $('handCount').textContent=g.hand.length+' '+(g.hand.length===1?'Karte':'Karten');
   $('empty').hidden=!!g.melds.length;
+  if(g.melds.length>lastMeldCount){expanded.clear();expanded.add(g.melds.length-1)}
+  lastMeldCount=g.melds.length;
   $('melds').replaceChildren(...g.melds.map((m,i)=>{
     const info=k.describeMeld(m.cards,m.bindings),cards=info?.cards||k.meldOrder(m.cards,m.bindings);
     const stack=document.createElement('details');stack.className='meld';stack.open=expanded.has(i);
@@ -102,7 +104,7 @@ function render(){
   $('sortBtn').disabled=g.phase==='bot';level.disabled=g.phase==='bot';updatePick();
 }
 function reset(){
-  clearTimeout(timer);selected.clear();expanded.clear();sortBy=0;
+  clearTimeout(timer);selected.clear();expanded.clear();lastMeldCount=0;sortBy=0;
   g=k.deal(Math.random,level.value);message='Du bist dran. Zieh eine Karte.';render();
 }
 $('drawBtn').onclick=()=>drawFrom('stock');$('takeBtn').onclick=()=>drawFrom('pile');

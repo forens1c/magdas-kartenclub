@@ -85,3 +85,10 @@
   .hand .symbol{font-size:clamp(1.17rem,5.1vw,1.48rem)}
   .hand .card.joker .rank{font-size:clamp(.65rem,3vw,1.1rem)}
 }
+
+/* Only the open stack exposes individual cards as a compact fan. */
+.meld{max-width:100%}
+.meldList{display:flex;flex-wrap:wrap;gap:4px;padding-block:2px}
+.meld .chip{box-shadow:0 2px 0 #bab2dc;min-height:29px;font-size:.95rem}
+.meld[open] .stackActions{display:flex;flex-wrap:wrap;gap:5px}
+@media(max-width:540px){.meld[open]{width:100%}}
