@@ -24,14 +24,13 @@ function finish(w){
   const round={Du:0,Cleo:0};
   completedRounds++;
   if(w==='Du'||w==='Cleo'){
-    const loser=w==='Du'?'Cleo':'Du';
-    round[loser]=k.handPoints(w==='Du'?g.bot:g.hand);
-    total[loser]+=round[loser];wins[w]++;
+    round[w]=k.handPoints(w==='Du'?g.bot:g.hand);
+    total[w]+=round[w];wins[w]++;
     message=w==='Du'?'Du hast gewonnen, Magda! ✨':'Cleo gewinnt diese Runde.';
   }else message='Unentschieden. Keine Karte mehr zum Nachziehen.';
   $('resultRound').textContent='ERGEBNIS · RUNDE '+completedRounds;
   $('resultTitle').textContent=w==='Du'?'Magda gewinnt!':w==='Cleo'?'Cleo gewinnt!':'Unentschieden';
-  $('resultHint').textContent=w==='Remis'?'Keine Karte mehr zum Nachziehen. Diese Runde zählt keine Minuspunkte.':'Das sind Minuspunkte. Weniger ist besser.';
+  $('resultHint').textContent=w==='Remis'?'Keine Karte mehr zum Nachziehen. In dieser Runde gibt es keine Gewinnpunkte.':'Die Gewinnerin erhält den Wert der übrigen Handkarten ihrer Gegnerin.';
   for(const name of ['Du','Cleo']){
     $('round'+name).textContent=round[name]?'+'+round[name]:'0';
     $('total'+name).textContent=total[name];
@@ -77,7 +76,7 @@ function playerSwap(target){
 function render(){
   $('status').textContent=message;
   $('showResult').hidden=g.phase!=='over';
-  $('score').textContent='Minuspunkte · Du '+total.Du+' · Cleo '+total.Cleo;
+  $('score').textContent='Gewinnpunkte · Du '+total.Du+' · Cleo '+total.Cleo;
   $('drawBtn').disabled=g.phase!=='draw'||(!g.stock.length&&g.pile.length<=1);
   const t=g.pile.at(-1),b=$('takeBtn');
   b.className='card '+(t?t.s:'blank');b.innerHTML=t?face(t):'–';b.disabled=!t||g.phase!=='draw';b.setAttribute('aria-label',t?'Ablagekarte nehmen: '+label(t):'Ablage leer');
