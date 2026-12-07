@@ -2,7 +2,7 @@
 <html lang="de">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Klassisches Rommé am bunten Kartentisch."><meta name="theme-color" content="#14183d">
-<title>Magdas Kartenclub · Rommé</title><link rel="stylesheet" href="style.css?v=8"></head>
+<title>Magdas Kartenclub · Rommé</title><link rel="stylesheet" href="style.css?v=9"></head>
 <body><main class="shell">
 <header class="bar"><a href="./" class="brand"><span class="logo" aria-hidden="true">♣</span> KARTENCLUB</a><div class="topActions"><button type="button" class="quiet" id="soundBtn" aria-pressed="false">Ton an</button><button type="button" class="quiet" id="rulesBtn">Spielregeln</button></div></header>
 <section class="hero"><div>
@@ -13,7 +13,7 @@
 <section class="board" aria-label="Rommé-Spieltisch">
 <div class="other"><div class="avatar" aria-hidden="true">✦</div><div><strong>Cleo</strong><small id="opponentCount"></small></div><div class="backs" id="opponentCards" aria-hidden="true"></div><label class="sr-only" for="cleoLevel">Cleos Spielstärke</label><select id="cleoLevel" class="level" aria-describedby="cleoLevelHelp"><option value="relaxed">Entspannt</option><option value="keen">Ehrgeizig</option></select><button class="quiet restart" type="button" id="newBtn">Neu</button></div>
 <span id="cleoLevelHelp" class="sr-only">Cleo spielt in Entspannt weniger aggressiv. Für beide gelten dieselben Regeln und dieselbe zufällige Kartenverteilung.</span><div class="felt">
-<div id="score" class="score" aria-label="Minuspunkte"></div>
+<div class="scoreline"><div id="score" class="score" aria-label="Minuspunkte"></div><button type="button" class="quiet" id="showResult" hidden>Ergebnis</button></div>
 <div class="status" id="status" aria-live="polite"></div><div class="piles">
 <div class="pile"><button type="button" class="card back" id="drawBtn" aria-label="Vom Nachziehstapel ziehen"><b>✦</b></button><span>Nachziehen</span></div>
 <div class="pile"><button type="button" class="card" id="takeBtn" aria-label="Vom Ablagestapel ziehen"></button><span>Ablage</span></div>
@@ -34,4 +34,18 @@
 <li><b>Joker:</b> Er ersetzt eine fehlende Karte; welche, steht im Stapel. Nach deiner Eröffnung kannst du die passende Karte gegen den Joker tauschen, wenn du ihn im selben Zug in einer neuen Auslage wieder einsetzen kannst. Jede Gruppe oder Reihe braucht mindestens zwei Karten, die keine Joker sind.</li>
 <li><b>Zug beenden:</b> Lege eine Karte auf den Ablagestapel. Wer zuerst keine Karten mehr hat, gewinnt. Übrige Handkarten zählen als Minuspunkte (Ass 11, Joker 20).</li>
 </ul><p>Alle Karten werden zufällig verteilt. Die Wahl der Spielstärke ändert nur, wie Cleo spielt.</p></dialog>
-<script src="game.js?v=9"></script><script src="sound.js"></script><script src="ui.js?v=11"></script></body></html>
+<dialog id="result" class="roundResult" aria-labelledby="resultTitle" aria-describedby="resultHint">
+<p id="resultRound" class="pre">RUNDENERGEBNIS</p>
+<h2 id="resultTitle"></h2>
+<p id="resultHint">Das sind Minuspunkte. Weniger ist besser.</p>
+<table class="resultTable">
+  <thead><tr><th scope="col">Spielerin</th><th scope="col">Runde</th><th scope="col">Gesamt</th></tr></thead>
+  <tbody>
+    <tr id="resultDu"><th scope="row">Magda</th><td id="roundDu">0</td><td id="totalDu">0</td></tr>
+    <tr id="resultCleo"><th scope="row">Cleo</th><td id="roundCleo">0</td><td id="totalCleo">0</td></tr>
+  </tbody>
+</table>
+<p id="resultWins" class="resultWins"></p>
+<div class="resultActions"><button type="button" class="quiet" id="resultClose">Tisch ansehen</button><button type="button" id="nextRound" autofocus>Nächste Runde</button></div>
+</dialog>
+<script src="game.js?v=9"></script><script src="sound.js"></script><script src="ui.js?v=12"></script></body></html>

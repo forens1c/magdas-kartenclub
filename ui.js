@@ -10,19 +10,35 @@ const label=c=>c.s==='joker'?'Joker':suits[c.s][1]+' '+({1:'Ass',11:'Bube',12:'D
 const short=c=>c.s==='joker'?'✦':suits[c.s][0]+ranks[c.r];
 const face=c=>'<span class="face" aria-hidden="true"><span class="rank">'+ranks[c.r]+'</span><span class="symbol">'+suits[c.s][0]+'</span></span>';
 let g,selected=new Set(),expanded=new Set(),lastMeldCount=0,timer=0,sortBy=0,message='';
-const total={Du:0,Cleo:0};
+const total={Du:0,Cleo:0}, wins={Du:0,Cleo:0};
+let completedRounds=0;
+const result=$('result');
 const playing=()=>g.phase==='play';
 const selection=()=>g.hand.filter(c=>selected.has(c.id));
 const mustReuse=()=>g.pendingJoker!=null;
+function showResult(){if(g.phase==='over'&&!result.open)result.showModal()}
 function finish(w){
+  if(g.phase==='over')return;
   audio.play(w==='Du'?'win':'end');
   g.phase='over';g.winner=w;
+  const round={Du:0,Cleo:0};
+  completedRounds++;
   if(w==='Du'||w==='Cleo'){
-    const loser=w==='Du'?'Cleo':'Du', points=k.handPoints(w==='Du'?g.bot:g.hand);
-    total[loser]+=points;
-    message=(w==='Du'?'Du hast gewonnen, Magda! ✨ ':'Cleo gewinnt diese Runde. ')+(loser==='Du'?'Du bekommst ': 'Cleo bekommt ')+points+' Minuspunkte.';
+    const loser=w==='Du'?'Cleo':'Du';
+    round[loser]=k.handPoints(w==='Du'?g.bot:g.hand);
+    total[loser]+=round[loser];wins[w]++;
+    message=w==='Du'?'Du hast gewonnen, Magda! ✨':'Cleo gewinnt diese Runde.';
   }else message='Unentschieden. Keine Karte mehr zum Nachziehen.';
-  render();
+  $('resultRound').textContent='ERGEBNIS · RUNDE '+completedRounds;
+  $('resultTitle').textContent=w==='Du'?'Magda gewinnt!':w==='Cleo'?'Cleo gewinnt!':'Unentschieden';
+  $('resultHint').textContent=w==='Remis'?'Keine Karte mehr zum Nachziehen. Diese Runde zählt keine Minuspunkte.':'Das sind Minuspunkte. Weniger ist besser.';
+  for(const name of ['Du','Cleo']){
+    $('round'+name).textContent=round[name]?'+'+round[name]:'0';
+    $('total'+name).textContent=total[name];
+    $('result'+name).classList.toggle('roundWinner',name===w);
+  }
+  $('resultWins').textContent='Rundensiege: Magda '+wins.Du+' · Cleo '+wins.Cleo;
+  render();showResult();
 }
 function drawFrom(src){
   if(g.phase!=='draw')return;
@@ -60,6 +76,7 @@ function playerSwap(target){
 }
 function render(){
   $('status').textContent=message;
+  $('showResult').hidden=g.phase!=='over';
   $('score').textContent='Minuspunkte · Du '+total.Du+' · Cleo '+total.Cleo;
   $('drawBtn').disabled=g.phase!=='draw'||(!g.stock.length&&g.pile.length<=1);
   const t=g.pile.at(-1),b=$('takeBtn');
@@ -107,6 +124,9 @@ function reset(){
   clearTimeout(timer);selected.clear();expanded.clear();lastMeldCount=0;sortBy=0;
   g=k.deal(Math.random,level.value);message='Du bist dran. Zieh eine Karte.';render();
 }
+$('showResult').onclick=showResult;
+$('resultClose').onclick=()=>result.close();
+$('nextRound').onclick=()=>{result.close();reset();$('drawBtn').focus()};
 $('drawBtn').onclick=()=>drawFrom('stock');$('takeBtn').onclick=()=>drawFrom('pile');
 $('newBtn').onclick=()=>{if(g.phase==='over'||window.confirm('Diese Runde beenden und neu austeilen?'))reset()};
 const suitIndex=c=>c.s==='joker'?4:k.suits.indexOf(c.s);

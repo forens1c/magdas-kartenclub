@@ -92,3 +92,21 @@
 .meld .chip{box-shadow:0 2px 0 #bab2dc;min-height:29px;font-size:.95rem}
 .meld[open] .stackActions{display:flex;flex-wrap:wrap;gap:5px}
 @media(max-width:540px){.meld[open]{width:100%}}
+
+.scoreline{display:flex;justify-content:center;align-items:center;gap:6px;min-height:23px}
+.scoreline #showResult{min-height:33px;padding:4px 10px;margin-bottom:4px;font-size:.8rem}
+.roundResult{max-width:430px;background:radial-gradient(ellipse at 32% 0%,#3e397b,#22234d 72%);box-shadow:0 20px 70px #080817aa}
+.roundResult h2{color:#ffd2e7}
+#resultHint,.resultWins{color:#e4def8;font-size:.91rem}
+.resultTable{width:100%;margin:12px 0 8px;border-collapse:separate;border-spacing:0 5px;text-align:right;font-variant-numeric:tabular-nums}
+.resultTable th,.resultTable td{padding:7px 9px}
+.resultTable thead th{color:#dacff6;font-size:.81rem}
+.resultTable th:first-child{text-align:left}
+.resultTable tbody tr{background:#161840}
+.resultTable tbody th,.resultTable tbody td{font-size:clamp(.94rem,4vw,1.14rem);font-weight:800}
+.resultTable tbody th:first-child{border-radius:8px 0 0 8px}
+.resultTable tbody td:last-child{border-radius:0 8px 8px 0}
+.resultTable .roundWinner{color:#bdffe7;background:#1a4354}
+.resultActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.resultActions button{flex:1 1 124px;min-height:44px}
+#nextRound{background:#7deec9;color:#123748;border:0;border-radius:12px;padding:7px 10px;font-weight:850}
